@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA - Luxury Timepieces</title>
+    <style>
+        /* --- RESET & VARIABLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        :root {
+            --bg-dark: #0a0b10;
+            --text-light: #f5f5f7;
+            --text-muted: #86868b;
+            --aurora-1: rgba(114, 46, 209, 0.4);  /* Deep Purple */
+            --aurora-2: rgba(24, 144, 255, 0.4);  /* Electric Blue */
+            --aurora-3: rgba(0, 242, 254, 0.3);   /* Neon Cyan */
+            --navbar-height: 70px;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* --- AURORA BACKGROUND EFFECT --- */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            filter: blur(100px);
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            background: var(--aurora-1);
+            border-radius: 50%;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob.one {
+            width: 600px;
+            height: 600px;
+            top: -200px;
+            left: -100px;
+            background: var(--aurora-1);
+            animation-duration: 25s;
+        }
+
+        .blob.two {
+            width: 500px;
+            height: 500px;
+            top: 200px;
+            right: -100px;
+            background: var(--aurora-2);
+            animation-duration: 20s;
+        }
+
+        .blob.three {
+            width: 400px;
+            height: 400px;
+            bottom: -100px;
+            left: 30%;
+            background: var(--aurora-3);
+            animation-duration: 15s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 80px) scale(1.1); }
+            100% { transform: translate(-30px, 40px) scale(0.9); }
+        }
+
+        /* --- FIXED INTERACTIVE NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--navbar-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10%;
+            z-index: 1000;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(10, 11, 16, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Scrolled State via JS */
+        .navbar.scrolled {
+            background: rgba(10, 11, 16, 0.85);
+            border-bottom: 1px solid rgba(24, 144, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        /* Hover Interactions */
+        .nav-links a:hover {
+            color: var(--text-light);
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Animated underline anchor */
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--aurora-2), var(--aurora-3));
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 2px;
+            background-color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: calc(var(--navbar-height) * -1);
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 30%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: var(--text-light);
+            color: var(--bg-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(24, 144, 255, 0.2);
+        }
+
+        /* --- COLLECTION SECTION --- */
+        .collection {
+            padding: 8rem 10% 4rem 10%;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 4rem;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+        }
+
+        /* Aurora Styled Product Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Subtle glowing gradient accent inside cards on hover */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--aurora-1), var(--aurora-2));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 242, 254, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card:hover::before {
+            opacity: 0.15;
+        }
+
+        /* Product Image Frame Styling */
+        .product-img-frame {
+            width: 100%;
+            height: 220px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .product-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0px 10px 20px rgba(0,0,0,0.6));
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover .product-img {
+            transform: scale(1.08) rotate(2deg);
+        }
+
+        .product-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .product-tag {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .product-price {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+        }
+
+        /* E-commerce Add to Cart Button */
+        .cart-btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .cart-btn:hover {
+            background: linear-gradient(90deg, var(--aurora-2), var(--aurora-1));
+            border-color: transparent;
+            box-shadow: 0 10px 20px rgba(24, 144, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .cart-btn:active {
+            transform: translateY(0);
+        }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: var(--navbar-height);
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - var(--navbar-height));
+                background: rgba(10, 11, 16, 0.95);
+                backdrop-filter: blur(30px);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3rem;
+                transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            /* Toggle Animation States */
+            .menu-toggle.active span:nth-child(1) {
+                transform: rotate(45deg) translate(6px, 5px);
+            }
+            .menu-toggle.active span:nth-child(2) {
+                opacity: 0;
+            }
+            .menu-toggle.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(6px, -5px);
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+        /* --- CONTACT & SHOP DETAILS CSS --- */
+.contact-section {
+    padding: 6rem 10%;
+    position: relative;
+}
+
+.contact-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+}
+
+.shop-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.detail-group h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, var(--text-light), var(--aurora-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.detail-group p {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 0.3rem;
+}
+
+.detail-group p span {
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+/* Glassmorphic Map Frame Wrapper */
+.map-container {
+    width: 100%;
+    height: 380px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    background: rgba(255, 255, 255, 0.01);
+    backdrop-filter: blur(10px);
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    /* Inverts the standard Google Map light colors into a luxury dark scheme */
+    filter: invert(90%) hue-rotate(180deg) grayscale(30%) contrast(95%);
+    opacity: 0.75;
+    transition: opacity 0.3s ease;
+}
+
+.map-container:hover iframe {
+    opacity: 0.95;
+}
+
+/* Responsive adjustment for tablets/mobiles */
+@media (max-width: 900px) {
+    .contact-container {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+    
+    .map-container {
+        height: 300px;
+    }
+}
+/* --- HERITAGE SECTION CSS --- */
+.heritage-section {
+    padding: 6rem 10% 4rem 10%;
+    position: relative;
+}
+
+.heritage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 3rem;
+    margin-top: 2rem;
+}
+
+/* Glassmorphic Minimalist Heritage Cards */
+.heritage-card {
+    background: rgba(75, 132, 189, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 30px;
+    padding: 3rem 2rem;
+    position: relative;
+    transition: all 0.4s ease;
+}
+
+.heritage-card:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(17, 132, 239, 0.2);
+    transform: translateY(-5px);
+}
+
+/* Floating ambient number indicator */
+.heritage-number {
+    font-size: 3.5rem;
+    font-weight: 800;
+    font-family: monospace;
+    background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0.98;
+    margin-bottom: 1rem;
+    line-height: 1;
+}
+
+.heritage-card h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+}
+
+.heritage-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+    .heritage-section {
+        padding: 4rem 5%;
+    }
+}
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Aurora Canvas Layer -->
+    <div class="aurora-bg">
+        <div class="blob one"></div>
+        <div class="blob two"></div>
+        <div class="blob three"></div>
+    </div>
+
+    <!-- Navigation Element -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="logo">AURA</a>
+        
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#collection">Collection</a></li>
+            <li><a href="#about">Heritage</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="menu-toggle" id="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Display Section -->
+        <section class="hero" id="hero">
+            <h1>TIME MEETS STYLE</h1>
+            <p>Discover luxury watches designed with Swiss precision and premium titanium casing, delivered across India.</p>
+            <a href="#collection" class="btn">Explore Editions</a>
+        </section>
+
+        <!-- Product Gallery Grid Section -->
+        <section class="collection" id="collection">
+            <h2 class="section-title">The Core Series</h2>
+            
+            <div class="grid">
+                <!-- Card 1 -->
+                <div class="card">
+                    <div class="product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80" alt="Onyx Eclipse" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Onyx Eclipse</h3>
+                        <p class="product-tag">Automatic // 41mm</p>
+                        <p class="product-price">₹2,400</p>
+                    </div>
+                    <button class="cart-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="Y1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card">
+                    <div class="product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=600&q=80" alt="Nordic Cyan" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Nordic Cyan</h3>
+                        <p class="product-tag">Chronograph // 42mm</p>
+                        <p class="product-price">₹4,200</p>
+                    </div>
+                    <button class="cart-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+
+
+                <!-- Card 3-->
+                <div class="card">
+                    <div class="product-img-frame">
+                        <img src="https://images.pexels.com/photos/11700618/pexels-photo-11700618.jpeg" alt="i watch" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">i Watch</h3>
+                        <p class="product-tag">Smart watch// 42mm</p>
+                        <p class="product-price">₹15,200</p>
+                    </div>
+                    <button class="cart-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+
+                <!-- Card 4-->
+                <div class="card">
+                    <div class="product-img-frame">
+                        <img src="https://images.pexels.com/photos/36812411/pexels-photo-36812411.jpeg" alt="Women Watch" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Women Watch</h3>
+                        <p class="product-tag">Fashion X// 42mm</p>
+                        <p class="product-price">₹5,200</p>
+                    </div>
+                    <button class="cart-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+
+
+                <!-- Card 5-->
+                <div class="card">
+                    <div class="product-img-frame">
+                        <img src="https://images.pexels.com/photos/9203633/pexels-photo-9203633.jpeg" alt="TITAN" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">TITAN</h3>
+                        <p class="product-tag">Fashion X// 42mm</p>
+                        <p class="product-price">₹6,000</p>
+                    </div>
+                    <button class="cart-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="card">
+                    <div class="product-img-frame">
+                        <img src="https://images.pexels.com/photos/2783873/pexels-photo-2783873.jpeg" alt="Starlight Slate" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Starlight Slate</h3>
+                        <p class="product-tag">Titanium // 40mm</p>
+                        <p class="product-price">₹3,000</p>
+                    </div>
+                    <button class="cart-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- --- HERITAGE SECTION --- -->
+<section class="heritage-section" id="about">
+    <h2 class="section-title">Our Heritage</h2>
+    
+    <div class="heritage-grid">
+        <!-- Story Block 1: Craftsmanship -->
+        <div class="heritage-card">
+            <div class="heritage-number">01</div>
+            <h3>Artisanal Precision</h3>
+            <p>Every AURA timepiece is assembled by hand in our dedicated ateliers. Our master horologists calibrate the internal mechanical movements to an accuracy profile within seconds per year, ensuring your legacy endures generations.</p>
+        </div>
+
+        <!-- Story Block 2: Materials -->
+        <div class="heritage-card">
+            <div class="heritage-number">02</div>
+            <h3>Forged in Elements</h3>
+            <p>We source aerospace-grade titanium, custom-smelted 18k rose gold, and scratch-proof sapphire crystal glass cores. Our cases are structurally engineered to withstand extreme pressures while keeping a minimalist profile.</p>
+        </div>
+
+        <!-- Story Block 3: The Philosophy -->
+        <div class="heritage-card">
+            <div class="heritage-number">03</div>
+            <h3>Timeless Architecture</h3>
+            <p>Born out of a desire to merge traditional Swiss mechanical engineering with modern ambient aesthetics, AURA redefines how light interacts with metal, turning a functional instrument into a piece of wearable art.</p>
+        </div>
+    </div>
+</section>
+
+        <!-- --- CONTACT & SHOP DETAILS SECTION --- -->
+<section class="contact-section" id="contact">
+    <h2 class="section-title">Visit Our Boutique</h2>
+    
+    <div class="contact-container">
+        <!-- Left Side: Shop Information Details -->
+        <div class="shop-details">
+            <div class="detail-group">
+                <h3>Flagship Store</h3>
+                <p>AURA Luxury Timepieces</p>
+                <p>12, Khader Nawaz Khan Road, Nungambakkam</p>
+                <p>Chennai, Tamil Nadu - 600006</p>
+            </div>
+
+            <div class="detail-group">
+                <h3>Boutique Hours</h3>
+                <p><span>Monday - Saturday:</span> 11:00 AM - 8:30 PM</p>
+                <p><span>Sunday:</span> 12:00 PM - 6:00 PM</p>
+            </div>
+
+            <div class="detail-group">
+                <h3>Direct Concierge</h3>
+                <p><span>Phone:</span> +91 44 2833 4000</p>
+                <p><span>Email:</span> concierge@auratime.in</p>
+            </div>
+        </div>
+
+        <!-- Right Side: Dark-Themed Embedded Map Layout -->
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.4477382213793!2d80.24151747592965!3d13.070743412586717!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52666fa5a060b9%3A0x633bd2fec55cb80!2sKhader%20Nawaz%20Khan%20Rd%2C%20Nungambakkam%2C%20Chennai%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1716382000000!5m2!1sen!2sin" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+    </div>
+</section>
+    </main>
+
+    <!-- Interactivity Layer -->
+    <script>
+        const navbar = document.getElementById('navbar');
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+
+        // Dynamic Scroll Event Handler
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Drawer Layout System
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile drawer upon choosing destination link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // E-commerce Cart Interaction Feedback
+        document.querySelectorAll('.cart-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const productTitle = e.currentTarget.parentElement.querySelector('.product-title').innerText;
+                alert(`${productTitle} has been added to your cart.`);
+            });
+        });
+    </script>
+</body>
+</html>
